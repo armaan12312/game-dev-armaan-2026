@@ -1,6 +1,6 @@
 <body id="myBody" style="background-repeat:repeat; background-size: 80%" background="https://i.etsystatic.com/18279207/r/il/e27a65/6512095163/il_570xN.6512095163_6yra.jpg">
 
-<h1 align=center><font color=red id="myTitle">t2a24-maze-fred.html - Maze Level 1</font></h1>
+<h1 align=center><font color=red id="myTitle">t2a24-maze-fred.html - Level 1</font></h1>
 
 <script>
    // global variables here
@@ -33,61 +33,28 @@
 
    function myStartLevel2(){
       myLevel = 2
-      document.getElementById('myTitle').innerHTML = 't2a24-maze-fred.html - Maze Level 2'
+      document.getElementById('myTitle').innerHTML = 't2a24-maze-fred.html - Level 2'
       myResetPlayer()
 
       // Hide Level 1 image
       document.getElementById('myImg05').style.display = 'none'
 
-      // Level 2: outer box + zig-zag corridors so you must wind through the maze
-      document.getElementById('myImg02').style.left   = '30px'
-      document.getElementById('myImg02').style.top    = '110px'
-      document.getElementById('myImg02').style.width  = '600px'
-      document.getElementById('myImg02').style.height = '20px'
+      // Level 2: single large L-shaped wall rotated/shifted in position
+      document.getElementById('myImg02').style.left   = '220px'
+      document.getElementById('myImg02').style.top    = '130px'
+      document.getElementById('myImg02').style.width  = '260px'
+      document.getElementById('myImg02').style.height = '240px'
+      document.getElementById('myImg02').style.clipPath = 'polygon(0% 0%, 35% 0%, 35% 65%, 100% 65%, 100% 100%, 0% 100%)'
 
-      document.getElementById('myImg03').style.left   = '30px'
-      document.getElementById('myImg03').style.top    = '430px'
-      document.getElementById('myImg03').style.width  = '600px'
-      document.getElementById('myImg03').style.height = '20px'
-
-      document.getElementById('myImg06').style.left   = '30px'
-      document.getElementById('myImg06').style.top    = '110px'
-      document.getElementById('myImg06').style.width  = '20px'
-      document.getElementById('myImg06').style.height = '340px'
-
-      document.getElementById('myImg07').style.left   = '610px'
-      document.getElementById('myImg07').style.top    = '110px'
-      document.getElementById('myImg07').style.width  = '20px'
-      document.getElementById('myImg07').style.height = '340px'
-
-      document.getElementById('myImg08').style.left   = '150px'
-      document.getElementById('myImg08').style.top    = '130px'
-      document.getElementById('myImg08').style.width  = '22px'
-      document.getElementById('myImg08').style.height = '220px'
-
-      document.getElementById('myImg09').style.left   = '290px'
-      document.getElementById('myImg09').style.top    = '210px'
-      document.getElementById('myImg09').style.width  = '22px'
-      document.getElementById('myImg09').style.height = '220px'
-
-      document.getElementById('myImg10').style.left   = '440px'
-      document.getElementById('myImg10').style.top    = '130px'
-      document.getElementById('myImg10').style.width  = '22px'
-      document.getElementById('myImg10').style.height = '220px'
-
-      // Goal tucked inside the right corridor of Level 2
+      // Goal placed past the L-wall on Level 2
       document.getElementById('myImg04').style.left   = '510px'
-      document.getElementById('myImg04').style.top    = '160px'
+      document.getElementById('myImg04').style.top    = '150px'
    }
 
    function myCheckHit(){
-      if (myHitOther('myImg01', 'myImg02')){ myResetPlayer() }   
-      if (myHitOther('myImg01', 'myImg03')){ myResetPlayer() }   
-      if (myHitOther('myImg01', 'myImg06')){ myResetPlayer() }   
-      if (myHitOther('myImg01', 'myImg07')){ myResetPlayer() }   
-      if (myHitOther('myImg01', 'myImg08')){ myResetPlayer() }   
-      if (myHitOther('myImg01', 'myImg09')){ myResetPlayer() }   
-      if (myHitOther('myImg01', 'myImg10')){ myResetPlayer() }   
+      if (myHitOther('myImg01', 'myImg02')){
+         myResetPlayer()
+      }   
 
       // YOU WIN and go to next level!
       if (myHitOther('myImg01', 'myImg04')){
@@ -132,22 +99,16 @@
   myCheckHit()
 }"><br><br>
 
-<!-- Image only shown on Level 1 (outside the maze box) -->
-<img id="myImg05" src="https://static.vecteezy.com/system/resources/previews/069/654/269/non_2x/classic-gold-cup-featuring-star-emblem-best-for-apps-games-and-achievement-graphics-vector.jpg" style="position:absolute; width:85px; height:65px; left:660px; top:130px;">
+<!-- Image only shown on Level 1 -->
+<img id="myImg05" src="https://static.vecteezy.com/system/resources/previews/069/654/269/non_2x/classic-gold-cup-featuring-star-emblem-best-for-apps-games-and-achievement-graphics-vector.jpg" style="position:absolute; width:85px; height:65px; left:620px; top:130px;">
 
 <!-- Player -->
 <img id="myImg01" src="https://img.magnific.com/free-vector/cute-ninja-gaming-cartoon-vector-icon-illustration-people-technology-icon-concept-isolated-flat_138676-8079.jpg?semt=ais_hybrid&w=740&q=80" style="position:absolute; width:30px; height:30px; left:60px; top:150px;">
 
-<!-- Level 1 outer border + inner walls forcing a maze route -->
-<img id="myImg02" src="https://www.sketchuptextureclub.com/public/texture/21-red-wall-bricks-pbr-texture-seamless-1.jpg" style="position:absolute; width:600px; height:20px; left:30px; top:110px;">
-<img id="myImg03" src="https://encrypted-tbn3.gstatic.com/licensed-image?q=tbn:ANd9GcR5y0AGHT7fY491pKKasf83dCN627kW4jXXrm9u50Ep3_8V0CoahGJti-mQ57BjHTNTiZ97gFMVQYVGxTg" style="position:absolute; width:600px; height:20px; left:30px; top:430px;">
-<img id="myImg06" src="https://encrypted-tbn0.gstatic.com/licensed-image?q=tbn:ANd9GcTcz0uB_XqHRXkbu5GlJ-fiDHBLLGVFexNMked0Jbg6OZOJbm9P6dmx8by22aqERhUBK3o56xWhY_7eP6g" style="position:absolute; width:20px; height:340px; left:30px; top:110px;">
-<img id="myImg07" src="https://www.sketchuptextureclub.com/public/texture/21-red-wall-bricks-pbr-texture-seamless-1.jpg" style="position:absolute; width:20px; height:340px; left:610px; top:110px;">
-<img id="myImg08" src="https://encrypted-tbn3.gstatic.com/licensed-image?q=tbn:ANd9GcR5y0AGHT7fY491pKKasf83dCN627kW4jXXrm9u50Ep3_8V0CoahGJti-mQ57BjHTNTiZ97gFMVQYVGxTg" style="position:absolute; width:22px; height:220px; left:170px; top:210px;">
-<img id="myImg09" src="https://encrypted-tbn0.gstatic.com/licensed-image?q=tbn:ANd9GcTcz0uB_XqHRXkbu5GlJ-fiDHBLLGVFexNMked0Jbg6OZOJbm9P6dmx8by22aqERhUBK3o56xWhY_7eP6g" style="position:absolute; width:22px; height:220px; left:310px; top:130px;">
-<img id="myImg10" src="https://www.sketchuptextureclub.com/public/texture/21-red-wall-bricks-pbr-texture-seamless-1.jpg" style="position:absolute; width:22px; height:220px; left:460px; top:210px;">
+<!-- Single L-shaped wall -->
+<img id="myImg02" src="https://www.sketchuptextureclub.com/public/texture/21-red-wall-bricks-pbr-texture-seamless-1.jpg" style="position:absolute; width:260px; height:240px; left:180px; top:140px; clip-path: polygon(0% 0%, 100% 0%, 100% 35%, 35% 35%, 35% 100%, 0% 100%);">
 
-<!-- Goal at the far end of the maze -->
-<img id="myImg04" src="https://static.vecteezy.com/system/resources/previews/069/654/269/non_2x/classic-gold-cup-featuring-star-emblem-best-for-apps-games-and-achievement-graphics-vector.jpg" style="position:absolute; width:35px; height:35px; left:540px; top:370px;">
+<!-- Goal -->
+<img id="myImg04" src="https://static.vecteezy.com/system/resources/previews/069/654/269/non_2x/classic-gold-cup-featuring-star-emblem-best-for-apps-games-and-achievement-graphics-vector.jpg" style="position:absolute; width:35px; height:35px; left:490px; top:330px;">
 
 </body>
