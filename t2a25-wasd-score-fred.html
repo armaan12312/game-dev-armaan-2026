@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>t2a25-wasd-score-fred — Complex Edition</title>
+  <title>t2a25-wasd-score-fred — Multi-Layout Levels</title>
   <style>
     * { box-sizing: border-box; user-select: none; }
     body {
@@ -45,7 +45,7 @@
       font-weight: 600;
     }
     #myText01 {
-      width: 340px;
+      width: 360px;
       max-width: 90vw;
       padding: 5px 8px;
       border-radius: 6px;
@@ -86,11 +86,10 @@
       box-shadow: 0 4px 12px rgba(0,0,0,0.45);
     }
 
-    /* Player (myImg01) */
     #myImg01 {
       width: 80px;
       height: 64px;
-      background: rgba(59, 130, 246, 0.35);
+      background: rgba(59, 130, 246, 0.4);
       border: 2px solid #60a5fa;
       z-index: 10;
       transition: opacity 0.1s linear;
@@ -100,34 +99,30 @@
       border-color: #fde047;
     }
 
-    /* Patrolling obstacle (myImg02) */
     #myImg02 {
       width: 96px;
       height: 72px;
-      background: rgba(239, 68, 68, 0.42);
+      background: rgba(239, 68, 68, 0.45);
       border: 2px solid #f87171;
       z-index: 8;
     }
 
-    /* Vertical crusher obstacle (myImg03) */
     #myImg03 {
       width: 96px;
       height: 72px;
-      background: rgba(249, 115, 22, 0.42);
+      background: rgba(249, 115, 22, 0.45);
       border: 2px solid #fb923c;
       z-index: 8;
     }
 
-    /* Goal / Exit (myImg04) */
     #myImg04 {
       width: 96px;
       height: 80px;
-      background: rgba(34, 197, 94, 0.35);
+      background: rgba(34, 197, 94, 0.4);
       border: 2px solid #4ade80;
       z-index: 9;
     }
 
-    /* Extra obstacle: Timed Pulse Mine */
     .mine {
       width: 68px;
       height: 68px;
@@ -135,29 +130,27 @@
       z-index: 7;
     }
     .mine.armed {
-      background: rgba(220, 38, 38, 0.75);
+      background: rgba(220, 38, 38, 0.8);
       border: 2px solid #fecaca;
       box-shadow: 0 0 16px rgba(239, 68, 68, 0.9);
     }
     .mine.safe {
-      background: rgba(100, 116, 139, 0.35);
+      background: rgba(100, 116, 139, 0.4);
       border: 2px dashed #94a3b8;
     }
 
-    /* Extra obstacle: Solid Wall */
     .wall {
-      background: rgba(15, 23, 42, 0.92);
+      background: rgba(15, 23, 42, 0.94);
       border: 2px solid #94a3b8;
       border-radius: 4px;
       z-index: 6;
     }
 
-    /* Bonus Orb */
     .orb {
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
-      background: rgba(250, 204, 21, 0.85);
+      background: rgba(250, 204, 21, 0.9);
       border: 2px solid #fef08a;
       color: #0f172a;
       z-index: 7;
@@ -182,11 +175,11 @@
   </style>
 </head>
 <body id="myBody">
-  <h1>t2a25-wasd-score-fred — Complex Obstacle Gauntlet</h1>
+  <h1>t2a25-wasd-score-fred — Multi-Layout Gauntlet</h1>
 
   <div class="hud">
     <span class="badge">Score: <span id="scoreVal">10</span></span>
-    <span class="badge">Level: <span id="levelVal">1</span></span>
+    <span class="badge">Level: <span id="levelVal">1</span> (<span id="layoutName">Twin Lanes</span>)</span>
     <input id="myText01" type="text" value="10" size="45" placeholder="Feedback here" readonly />
 
     <button id="btnBg" type="button">Auto BG Left</button>
@@ -194,7 +187,6 @@
     <button id="btnReset" class="danger" type="button">Restart</button>
     <button id="btnWarp" class="success" type="button">Warp to Google</button>
 
-    <!-- Touch / Click movement buttons -->
     <button type="button" data-move="up">Up (W)</button>
     <button type="button" data-move="down">Down (S)</button>
     <button type="button" data-move="left">Left (A)</button>
@@ -202,58 +194,53 @@
   </div>
 
   <div id="arena">
-    <!-- Player -->
     <div id="myImg01" class="entity" style="left: 40px; top: 180px;">
       <img src="myImgNew.jpg" alt="Player" />
       <span>PLAYER</span>
     </div>
 
-    <!-- Obstacle 1: Horizontal Patroller -->
     <div id="myImg02" class="entity" style="left: 320px; top: 160px;">
       <img src="myImgNew.jpg" alt="Patrol" />
       <span>PATROL (-2)</span>
     </div>
 
-    <!-- Obstacle 2: Vertical Crusher -->
     <div id="myImg03" class="entity" style="left: 540px; top: 90px;">
       <img src="myImgNew.jpg" alt="Crusher" />
       <span>CRUSHER (-2)</span>
     </div>
 
-    <!-- Goal -->
     <div id="myImg04" class="entity" style="left: 860px; top: 200px;">
       <img src="myImgNew.jpg" alt="Goal" />
       <span>GOAL (+5)</span>
     </div>
 
-    <!-- Obstacle 3: Timed Pulse Mine -->
     <div id="mine01" class="entity mine armed" style="left: 430px; top: 320px;">
       <span>MINE</span>
     </div>
 
-    <!-- Obstacle 4: Solid Barrier Wall (blocks movement, no score loss) -->
     <div id="wall01" class="entity wall" style="left: 710px; top: 110px; width: 36px; height: 220px;">
-      <span>WALL</span>
+      <span>WALL A</span>
     </div>
 
-    <!-- Collectible Score Orb -->
+    <div id="wall02" class="entity wall" style="left: 260px; top: 70px; width: 34px; height: 150px;">
+      <span>WALL B</span>
+    </div>
+
     <div id="orb01" class="entity orb" style="left: 660px; top: 350px;">
       <span>+3</span>
     </div>
   </div>
 
   <script>
-    // Global state
     let myGlobalX = 0;
     let myClock = null;
     let myScore = 10;
     let myLevel = 1;
     let isPaused = false;
-    let invulnUntil = 0; // timestamp in ms for damage cooldown
+    let invulnUntil = 0;
 
     const keysDown = new Set();
 
-    // Motion state for dynamic obstacles
     const patrolState = { id: "myImg02", vx: 2.4, minX: 220, maxX: 480 };
     const crusherState = { id: "myImg03", vy: 2.2, minY: 40, maxY: 360 };
     let mineArmed = true;
@@ -262,7 +249,48 @@
     const statusInput = document.getElementById("myText01");
     const scoreEl = document.getElementById("scoreVal");
     const levelEl = document.getElementById("levelVal");
+    const layoutNameEl = document.getElementById("layoutName");
     const arena = document.getElementById("arena");
+
+    // Handcrafted layouts that cycle and scale speed on higher levels
+    const LEVEL_LAYOUTS = [
+      {
+        name: "Twin Lanes",
+        player: { x: 40, y: 180 },
+        patrol: { x: 320, y: 150, minX: 220, maxX: 500, vx: 2.4 },
+        crusher: { x: 560, y: 80, minY: 30, maxY: 350, vy: 2.2 },
+        mine: { x: 430, y: 310 },
+        wall1: { x: 700, y: 90, w: 36, h: 210 },
+        wall2: { x: 230, y: 280, w: 120, h: 32 },
+        orb: { x: 640, y: 360 },
+        goalRightOffset: 130,
+        goalYRatio: 0.42
+      },
+      {
+        name: "Fortress Choke",
+        player: { x: 40, y: 320 },
+        patrol: { x: 380, y: 280, minX: 250, maxX: 620, vx: 3.1 },
+        crusher: { x: 470, y: 120, minY: 25, maxY: 360, vy: 2.8 },
+        mine: { x: 620, y: 140 },
+        wall1: { x: 320, y: 40, w: 34, h: 210 },
+        wall2: { x: 740, y: 180, w: 36, h: 220 },
+        orb: { x: 520, y: 70 },
+        goalRightOffset: 120,
+        goalYRatio: 0.22
+      },
+      {
+        name: "Crossfire Alley",
+        player: { x: 45, y: 80 },
+        patrol: { x: 450, y: 110, minX: 260, maxX: 720, vx: 3.5 },
+        crusher: { x: 330, y: 220, minY: 50, maxY: 380, vy: 3.2 },
+        mine: { x: 540, y: 240 },
+        wall1: { x: 210, y: 160, w: 180, h: 32 },
+        wall2: { x: 660, y: 40, w: 34, h: 230 },
+        orb: { x: 760, y: 320 },
+        goalRightOffset: 120,
+        goalYRatio: 0.72
+      }
+    ];
 
     function setFeedback(msg) {
       statusInput.value = msg;
@@ -282,7 +310,6 @@
       return { el, left, top, width, height, right: left + width, bottom: top + height };
     }
 
-    // AABB overlap check (upgraded from your myHitOther)
     function myHitOther(my1, my2) {
       const a = getRect(my1);
       const b = getRect(my2);
@@ -298,20 +325,82 @@
       const p = getRect("myImg01");
       const maxX = Math.max(0, arena.clientWidth - p.width);
       const maxY = Math.max(0, arena.clientHeight - p.height);
-      const clampedX = Math.max(0, Math.min(maxX, p.left));
-      const clampedY = Math.max(0, Math.min(maxY, p.top));
-      p.el.style.left = clampedX + "px";
-      p.el.style.top = clampedY + "px";
+      p.el.style.left = Math.max(0, Math.min(maxX, p.left)) + "px";
+      p.el.style.top = Math.max(0, Math.min(maxY, p.top)) + "px";
     }
 
-    // Solid wall collision pushes player out cleanly
-    function resolveSolidWall(wallId, prevX, prevY) {
-      if (myHitOther("myImg01", wallId)) {
+    function resolveSolidWalls(prevX, prevY) {
+      if (myHitOther("myImg01", "wall01") || myHitOther("myImg01", "wall02")) {
         const playerEl = document.getElementById("myImg01");
         playerEl.style.left = prevX + "px";
         playerEl.style.top = prevY + "px";
-        setFeedback("Blocked by WALL — find another path!");
+        setFeedback("Blocked by WALL — route around it!");
       }
+    }
+
+    function applyLevelLayout(levelNum) {
+      const baseIndex = (levelNum - 1) % LEVEL_LAYOUTS.length;
+      const cycleBonus = Math.floor((levelNum - 1) / LEVEL_LAYOUTS.length) * 0.6;
+      const speedMult = 1 + (levelNum - 1) * 0.14 + cycleBonus;
+      const layout = LEVEL_LAYOUTS[baseIndex];
+
+      layoutNameEl.textContent = layout.name;
+
+      // Scale coordinates gently if the viewport is narrower than 1000px
+      const scaleX = Math.max(0.65, Math.min(1.15, arena.clientWidth / 1000));
+      const scaleY = Math.max(0.7, Math.min(1.15, arena.clientHeight / 480));
+
+      const pEl = document.getElementById("myImg01");
+      pEl.style.left = Math.round(layout.player.x * scaleX) + "px";
+      pEl.style.top = Math.round(layout.player.y * scaleY) + "px";
+
+      const patrolEl = document.getElementById("myImg02");
+      patrolState.minX = Math.round(layout.patrol.minX * scaleX);
+      patrolState.maxX = Math.min(
+        arena.clientWidth - patrolEl.offsetWidth - 20,
+        Math.round(layout.patrol.maxX * scaleX)
+      );
+      patrolState.vx = layout.patrol.vx * speedMult;
+      patrolEl.style.left = Math.max(patrolState.minX, Math.min(patrolState.maxX, Math.round(layout.patrol.x * scaleX))) + "px";
+      patrolEl.style.top = Math.round(layout.patrol.y * scaleY) + "px";
+
+      const crusherEl = document.getElementById("myImg03");
+      crusherState.minY = Math.round(layout.crusher.minY * scaleY);
+      crusherState.maxY = Math.min(
+        arena.clientHeight - crusherEl.offsetHeight - 20,
+        Math.round(layout.crusher.maxY * scaleY)
+      );
+      crusherState.vy = layout.crusher.vy * speedMult;
+      crusherEl.style.left = Math.round(layout.crusher.x * scaleX) + "px";
+      crusherEl.style.top = Math.max(crusherState.minY, Math.min(crusherState.maxY, Math.round(layout.crusher.y * scaleY))) + "px";
+
+      const mineEl = document.getElementById("mine01");
+      mineEl.style.left = Math.round(layout.mine.x * scaleX) + "px";
+      mineEl.style.top = Math.round(layout.mine.y * scaleY) + "px";
+
+      const w1 = document.getElementById("wall01");
+      w1.style.left = Math.round(layout.wall1.x * scaleX) + "px";
+      w1.style.top = Math.round(layout.wall1.y * scaleY) + "px";
+      w1.style.width = layout.wall1.w + "px";
+      w1.style.height = Math.round(layout.wall1.h * scaleY) + "px";
+
+      const w2 = document.getElementById("wall02");
+      w2.style.left = Math.round(layout.wall2.x * scaleX) + "px";
+      w2.style.top = Math.round(layout.wall2.y * scaleY) + "px";
+      w2.style.width = Math.round(layout.wall2.w * scaleX) + "px";
+      w2.style.height = layout.wall2.h + "px";
+
+      const orbEl = document.getElementById("orb01");
+      orbEl.dataset.collected = "false";
+      orbEl.style.display = "flex";
+      orbEl.style.left = Math.min(arena.clientWidth - 60, Math.round(layout.orb.x * scaleX)) + "px";
+      orbEl.style.top = Math.min(arena.clientHeight - 60, Math.round(layout.orb.y * scaleY)) + "px";
+
+      const goalEl = document.getElementById("myImg04");
+      goalEl.style.left = Math.max(220, arena.clientWidth - layout.goalRightOffset) + "px";
+      goalEl.style.top = Math.max(40, Math.min(arena.clientHeight - goalEl.offsetHeight - 20, Math.round(arena.clientHeight * layout.goalYRatio))) + "px";
+
+      clampPlayerToArena();
     }
 
     function applyDamage(amount, sourceName, knockbackX = 35) {
@@ -319,9 +408,9 @@
       if (now < invulnUntil) return;
 
       myScore -= amount;
-      invulnUntil = now + 850; // 0.85s invulnerability frames
+      invulnUntil = now + 850;
       const p = getRect("myImg01");
-      p.el.style.left = Math.max(20, p.left - knockbackX) + "px";
+      p.el.style.left = Math.max(15, p.left - knockbackX) + "px";
       clampPlayerToArena();
       updateHud();
       setFeedback(`Hit ${sourceName} (-${amount} pts) | Score: ${myScore}`);
@@ -336,22 +425,18 @@
     function myCheckHit() {
       updateHud();
 
-      // Patrolling obstacle
       if (myHitOther("myImg01", "myImg02")) {
         applyDamage(2, "PATROL", 40);
       }
 
-      // Vertical crusher obstacle
       if (myHitOther("myImg01", "myImg03")) {
         applyDamage(2, "CRUSHER", 40);
       }
 
-      // Timed mine (only hurts when armed)
       if (mineArmed && myHitOther("myImg01", "mine01")) {
         applyDamage(3, "ARMED MINE", 50);
       }
 
-      // Bonus orb
       const orbEl = document.getElementById("orb01");
       if (orbEl && orbEl.dataset.collected !== "true" && myHitOther("myImg01", "orb01")) {
         orbEl.dataset.collected = "true";
@@ -361,29 +446,13 @@
         setFeedback(`Collected Bonus Orb (+3 pts)! Score: ${myScore}`);
       }
 
-      // Goal reached -> advance level & increase obstacle speed
       if (myHitOther("myImg01", "myImg04")) {
         myScore += 5;
         myLevel += 1;
-        patrolState.vx = (patrolState.vx >= 0 ? 1 : -1) * (2.4 + (myLevel - 1) * 0.65);
-        crusherState.vy = (crusherState.vy >= 0 ? 1 : -1) * (2.2 + (myLevel - 1) * 0.55);
-
-        // Respawn orb in a new spot
-        if (orbEl) {
-          orbEl.dataset.collected = "false";
-          orbEl.style.display = "flex";
-          orbEl.style.left = Math.min(arena.clientWidth - 80, 380 + ((myLevel * 90) % 350)) + "px";
-          orbEl.style.top = Math.min(arena.clientHeight - 80, 80 + ((myLevel * 75) % 280)) + "px";
-        }
-
-        // Reset player position for next level
-        const p = document.getElementById("myImg01");
-        p.style.left = "30px";
-        p.style.top = "180px";
         invulnUntil = performance.now() + 900;
-
+        applyLevelLayout(myLevel);
         updateHud();
-        setFeedback(`Level ${myLevel}! +5 bonus pts — obstacles are faster!`);
+        setFeedback(`Level ${myLevel} (${layoutNameEl.textContent})! +5 pts — new layout & faster hazards!`);
       }
     }
 
@@ -396,11 +465,10 @@
       p.el.style.left = (p.left + dx) + "px";
       p.el.style.top = (p.top + dy) + "px";
       clampPlayerToArena();
-      resolveSolidWall("wall01", prevX, prevY);
+      resolveSolidWalls(prevX, prevY);
       myCheckHit();
     }
 
-    // Keyboard controls (WASD + Arrows)
     window.addEventListener("keydown", (event) => {
       const k = event.key.toLowerCase();
       if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(k)) {
@@ -414,14 +482,11 @@
       keysDown.delete(event.key.toLowerCase());
     });
 
-    // Touch / Click movement buttons
     document.querySelectorAll("button[data-move]").forEach((btn) => {
       const dir = btn.dataset.move;
       const step = 14;
       const trigger = (e) => {
-        if (e.type === "touchstart") {
-          e.preventDefault();
-        }
+        if (e.type === "touchstart") e.preventDefault();
         if (dir === "right") movePlayerStep(step, 0);
         if (dir === "left") movePlayerStep(-step, 0);
         if (dir === "down") movePlayerStep(0, step);
@@ -431,7 +496,6 @@
       btn.addEventListener("click", trigger);
     });
 
-    // Auto Background Left toggle
     document.getElementById("btnBg").addEventListener("click", () => {
       clearInterval(myClock);
       myClock = setInterval(() => {
@@ -442,48 +506,31 @@
       setFeedback("Auto Background Left active");
     });
 
-    // Pause / Resume
     document.getElementById("btnPause").addEventListener("click", (e) => {
       isPaused = !isPaused;
       e.target.textContent = isPaused ? "Resume" : "Pause";
       setFeedback(isPaused ? "Game Paused" : "Game Resumed");
     });
 
-    // Restart
     function resetGame(keepAlerted = false) {
       myScore = 10;
       myLevel = 1;
       isPaused = false;
       invulnUntil = 0;
-      patrolState.vx = 2.4;
-      crusherState.vy = 2.2;
       document.getElementById("btnPause").textContent = "Pause";
-
-      const p = document.getElementById("myImg01");
-      p.style.left = "40px";
-      p.style.top = "180px";
-
-      const orbEl = document.getElementById("orb01");
-      orbEl.dataset.collected = "false";
-      orbEl.style.display = "flex";
-      orbEl.style.left = "660px";
-      orbEl.style.top = "350px";
-
+      applyLevelLayout(myLevel);
       updateHud();
-      if (!keepAlerted) setFeedback("Game reset to Level 1 (Score: 10)");
+      if (!keepAlerted) setFeedback("Game reset to Level 1 (Twin Lanes) | Score: 10");
     }
 
     document.getElementById("btnReset").addEventListener("click", () => resetGame(false));
 
-    // Optional warp to Google (from your original win redirect)
     document.getElementById("btnWarp").addEventListener("click", () => {
       window.location.href = "https://www.google.ca";
     });
 
-    // Main animation loop for dynamic obstacles & smooth movement
     function gameLoop(now) {
       if (!isPaused) {
-        // Continuous movement if keys are held
         let dx = 0;
         let dy = 0;
         const speed = 4.2;
@@ -496,7 +543,6 @@
           movePlayerStep(dx, dy);
         }
 
-        // Move horizontal patroller
         const patrol = getRect(patrolState.id);
         let nextPatrolX = patrol.left + patrolState.vx;
         const dynamicMaxX = Math.min(patrolState.maxX, arena.clientWidth - patrol.width - 20);
@@ -509,7 +555,6 @@
         }
         patrol.el.style.left = nextPatrolX + "px";
 
-        // Move vertical crusher
         const crusher = getRect(crusherState.id);
         let nextCrusherY = crusher.top + crusherState.vy;
         const dynamicMaxY = Math.min(crusherState.maxY, arena.clientHeight - crusher.height - 20);
@@ -522,7 +567,6 @@
         }
         crusher.el.style.top = nextCrusherY + "px";
 
-        // Toggle timed mine every ~90 frames (~1.5s)
         mineToggleCounter++;
         if (mineToggleCounter >= 90) {
           mineToggleCounter = 0;
@@ -533,7 +577,6 @@
           mineEl.querySelector("span").textContent = mineArmed ? "MINE" : "SAFE";
         }
 
-        // Visual feedback for invulnerability frames
         document.getElementById("myImg01").classList.toggle("invuln", now < invulnUntil);
 
         myCheckHit();
@@ -542,11 +585,8 @@
       requestAnimationFrame(gameLoop);
     }
 
-    // Initialize goal position responsively on load
     window.addEventListener("load", () => {
-      const goalEl = document.getElementById("myImg04");
-      goalEl.style.left = Math.max(600, arena.clientWidth - 140) + "px";
-      goalEl.style.top = Math.max(120, Math.floor(arena.clientHeight * 0.4)) + "px";
+      applyLevelLayout(myLevel);
       updateHud();
       requestAnimationFrame(gameLoop);
     });
