@@ -1,595 +1,236 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>t2a25-wasd-score-fred — Multi-Layout Levels</title>
-  <style>
-    * { box-sizing: border-box; user-select: none; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background-color: #0e1320;
-      background-image: url("myBackground01.jpg");
-      background-repeat: repeat;
-      background-size: 80%;
-      color: #f8fafc;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      overflow: hidden;
+<script>
+let myGlobalX = 0
+let myClock
+let myScore = 10
+let myLevel = 1
+let patrolDir = 1
+let crusherDir = 1
+let mineTimer = 0
+let mineSafe = false
+
+function myHitOther(my1, my2) {
+  let el1 = document.getElementById(my1)
+  let el2 = document.getElementById(my2)
+  let left1 = parseInt(el1.style.left)
+  let right1 = left1 + parseInt(el1.style.width)
+  let top1 = parseInt(el1.style.top)
+  let bottom1 = top1 + parseInt(el1.style.height)
+  let left2 = parseInt(el2.style.left)
+  let right2 = left2 + parseInt(el2.style.width)
+  let top2 = parseInt(el2.style.top)
+  let bottom2 = top2 + parseInt(el2.style.height)
+
+  if ((right1 >= left2) &&
+      (bottom1 >= top2) &&
+      (left1 <= right2) &&
+      (top1 <= bottom2)) {
+    return true
+  }
+  return false
+}
+
+function loadLevel(lvl) {
+  let p = document.getElementById('myImg01')
+  let o1 = document.getElementById('myImg02')
+  let o2 = document.getElementById('myImg03')
+  let goal = document.getElementById('myImg04')
+  let wall = document.getElementById('wall01')
+  let mine = document.getElementById('mine01')
+
+  p.style.left = '50px'
+  p.style.top = '190px'
+
+  if (lvl == 1) {
+    o1.style.left = '300px'
+    o1.style.top = '190px'
+    o2.style.left = '480px'
+    o2.style.top = '120px'
+    wall.style.left = '620px'
+    wall.style.top = '120px'
+    wall.style.width = '30px'
+    wall.style.height = '180px'
+    mine.style.left = '400px'
+    mine.style.top = '300px'
+    goal.style.left = '760px'
+    goal.style.top = '190px'
+  } else if (lvl == 2) {
+    o1.style.left = '250px'
+    o1.style.top = '280px'
+    o2.style.left = '520px'
+    o2.style.top = '220px'
+    wall.style.left = '380px'
+    wall.style.top = '100px'
+    wall.style.width = '30px'
+    wall.style.height = '170px'
+    mine.style.left = '600px'
+    mine.style.top = '140px'
+    goal.style.left = '780px'
+    goal.style.top = '90px'
+  } else {
+    o1.style.left = '340px'
+    o1.style.top = '130px'
+    o2.style.left = '560px'
+    o2.style.top = '180px'
+    wall.style.left = '460px'
+    wall.style.top = '200px'
+    wall.style.width = '140px'
+    wall.style.height = '30px'
+    mine.style.left = '680px'
+    mine.style.top = '270px'
+    goal.style.left = '800px'
+    goal.style.top = '310px'
+  }
+}
+
+function moveObstacles() {
+  let o1 = document.getElementById('myImg02')
+  let o2 = document.getElementById('myImg03')
+  let mine = document.getElementById('mine01')
+
+  let x1 = parseInt(o1.style.left) + (3 + myLevel) * patrolDir
+  if (x1 < 220) { x1 = 220; patrolDir = 1 }
+  if (x1 > 540) { x1 = 540; patrolDir = -1 }
+  o1.style.left = x1 + 'px'
+
+  let y2 = parseInt(o2.style.top) + (2 + myLevel) * crusherDir
+  if (y2 < 90) { y2 = 90; crusherDir = 1 }
+  if (y2 > 340) { y2 = 340; crusherDir = -1 }
+  o2.style.top = y2 + 'px'
+
+  mineTimer++
+  if (mineTimer > 60) {
+    mineTimer = 0
+    mineSafe = !mineSafe
+    mine.style.backgroundColor = mineSafe ? 'gray' : 'red'
+  }
+}
+
+function myCheckHit() {
+  document.all.myText01.value = 'Score: ' + myScore + ' | Level: ' + myLevel
+
+  if (myHitOther('myImg01', 'myImg02')) {
+    document.getElementById('myImg01').style.left = '50px'
+    myScore -= 2
+    document.all.myText01.value = 'Hit obstacle 1'
+  }
+
+  if (myHitOther('myImg01', 'myImg03')) {
+    document.getElementById('myImg01').style.left = '50px'
+    myScore -= 2
+    document.all.myText01.value = 'Hit obstacle 2'
+  }
+
+  if (!mineSafe && myHitOther('myImg01', 'mine01')) {
+    document.getElementById('myImg01').style.left = '50px'
+    myScore -= 3
+    document.all.myText01.value = 'Hit mine'
+  }
+
+  if (myScore <= 0) {
+    document.all.myText01.value = 'You lose'
+    alert('Sorry you lose')
+    myScore = 10
+    myLevel = 1
+    loadLevel(myLevel)
+  }
+
+  if (myHitOther('myImg01', 'myImg04')) {
+    myScore += 5
+    myLevel += 1
+    if (myLevel > 3) {
+      alert('You beat all levels!')
+      myLevel = 1
+      myScore = 10
+    } else {
+      alert('Next level: ' + myLevel)
     }
-    h1 {
-      margin: 10px 0 6px;
-      text-align: center;
-      color: #facc15;
-      font-size: 1.35rem;
-      text-shadow: 0 2px 6px rgba(0,0,0,0.85);
-    }
-    .hud {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
-      align-items: center;
-      padding: 6px 12px;
-      background: rgba(15, 23, 42, 0.88);
-      border-bottom: 1px solid rgba(255,255,255,0.14);
-      position: relative;
-      z-index: 20;
-    }
-    .badge {
-      padding: 4px 10px;
-      border-radius: 6px;
-      background: rgba(30, 41, 59, 0.95);
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      font-size: 0.9rem;
-      font-weight: 600;
-    }
-    #myText01 {
-      width: 360px;
-      max-width: 90vw;
-      padding: 5px 8px;
-      border-radius: 6px;
-      border: 1px solid #475569;
-      background: #0f172a;
-      color: #e2e8f0;
-      font-size: 0.9rem;
-    }
-    button {
-      padding: 5px 10px;
-      border-radius: 6px;
-      border: 1px solid #64748b;
-      background: #1e293b;
-      color: #f8fafc;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    button:hover { background: #334155; }
-    button.danger { border-color: #ef4444; color: #fca5a5; }
-    button.success { border-color: #22c55e; color: #86efac; }
+    loadLevel(myLevel)
+  }
+}
+
+setInterval(function() {
+  moveObstacles()
+  myCheckHit()
+}, 40)
+</script>
+
+<body id="myBody" style="background-repeat:repeat; background-size: 80%" background="myBackground01.jpg" onload="loadLevel(1)" onkeydown="{
+  let p = document.getElementById('myImg01')
+  let oldX = parseInt(p.style.left)
+  let oldY = parseInt(p.style.top)
+
+  document.all.myText01.value = event.key
+
+  if (event.key == 'd' || event.key == 'ArrowRight') {
+    p.style.left = oldX + 12 + 'px'
+  }
+  if (event.key == 'a' || event.key == 'ArrowLeft') {
+    p.style.left = oldX - 12 + 'px'
+  }
+  if (event.key == 's' || event.key == 'ArrowDown') {
+    p.style.top = oldY + 12 + 'px'
+  }
+  if (event.key == 'w' || event.key == 'ArrowUp') {
+    p.style.top = oldY - 12 + 'px'
+  }
+
+  if (myHitOther('myImg01', 'wall01')) {
+    p.style.left = oldX + 'px'
+    p.style.top = oldY + 'px'
+  }
+
+  myCheckHit()
+}">
+
+<h1 align="center"><font color="Yellow">t2a25-wasd-score-fred.html</font></h1>
+
+<input id="myText01" type="text" value="" size="50" placeholder="Feedback here"><br><br>
+
+<input type="button" value="Auto Background Left" onclick="{
+  clearInterval(myClock)
+  myClock = setInterval(function(){
+    myGlobalX -= 5
+    document.getElementById('myBody').style.backgroundPosition = myGlobalX + 'px 0px'
+  }, 100)
+}">
+
+<input type="button" value="Up" onclick="{
+  let p = document.getElementById('myImg01')
+  let oldY = parseInt(p.style.top)
+  p.style.top = oldY - 12 + 'px'
+  if (myHitOther('myImg01', 'wall01')) p.style.top = oldY + 'px'
+  myCheckHit()
+}">
+
+<input type="button" value="Down" onclick="{
+  let p = document.getElementById('myImg01')
+  let oldY = parseInt(p.style.top)
+  p.style.top = oldY + 12 + 'px'
+  if (myHitOther('myImg01', 'wall01')) p.style.top = oldY + 'px'
+  myCheckHit()
+}">
+
+<input type="button" value="Left" onclick="{
+  let p = document.getElementById('myImg01')
+  let oldX = parseInt(p.style.left)
+  p.style.left = oldX - 12 + 'px'
+  if (myHitOther('myImg01', 'wall01')) p.style.left = oldX + 'px'
+  myCheckHit()
+}">
+
+<input type="button" value="Right" onclick="{
+  let p = document.getElementById('myImg01')
+  let oldX = parseInt(p.style.left)
+  p.style.left = oldX + 12 + 'px'
+  if (myHitOther('myImg01', 'wall01')) p.style.left = oldX + 'px'
+  myCheckHit()
+}"><br><br>
+
+<img id="myImg01" src="myImgNew.jpg" style="position:absolute; width:90px; height:70px; left:50px; top:190px;">
+<img id="myImg02" src="myImgNew.jpg" style="position:absolute; width:90px; height:70px; left:300px; top:190px;">
+<img id="myImg03" src="myImgNew.jpg" style="position:absolute; width:90px; height:70px; left:480px; top:120px;">
+<img id="myImg04" src="myImgNew.jpg" style="position:absolute; width:90px; height:70px; left:760px; top:190px;">
+<div id="wall01" style="position:absolute; width:30px; height:180px; left:620px; top:120px; background-color:black;"></div>
+<div id="mine01" style="position:absolute; width:50px; height:50px; left:400px; top:300px; background-color:red;"></div>
 
-    #arena {
-      position: relative;
-      width: 100vw;
-      height: calc(100vh - 96px);
-      overflow: hidden;
-    }
-
-    .entity {
-      position: absolute;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-align: center;
-      border-radius: 8px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.45);
-    }
-
-    #myImg01 {
-      width: 80px;
-      height: 64px;
-      background: rgba(59, 130, 246, 0.4);
-      border: 2px solid #60a5fa;
-      z-index: 10;
-      transition: opacity 0.1s linear;
-    }
-    #myImg01.invuln {
-      opacity: 0.45;
-      border-color: #fde047;
-    }
-
-    #myImg02 {
-      width: 96px;
-      height: 72px;
-      background: rgba(239, 68, 68, 0.45);
-      border: 2px solid #f87171;
-      z-index: 8;
-    }
-
-    #myImg03 {
-      width: 96px;
-      height: 72px;
-      background: rgba(249, 115, 22, 0.45);
-      border: 2px solid #fb923c;
-      z-index: 8;
-    }
-
-    #myImg04 {
-      width: 96px;
-      height: 80px;
-      background: rgba(34, 197, 94, 0.4);
-      border: 2px solid #4ade80;
-      z-index: 9;
-    }
-
-    .mine {
-      width: 68px;
-      height: 68px;
-      border-radius: 50%;
-      z-index: 7;
-    }
-    .mine.armed {
-      background: rgba(220, 38, 38, 0.8);
-      border: 2px solid #fecaca;
-      box-shadow: 0 0 16px rgba(239, 68, 68, 0.9);
-    }
-    .mine.safe {
-      background: rgba(100, 116, 139, 0.4);
-      border: 2px dashed #94a3b8;
-    }
-
-    .wall {
-      background: rgba(15, 23, 42, 0.94);
-      border: 2px solid #94a3b8;
-      border-radius: 4px;
-      z-index: 6;
-    }
-
-    .orb {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: rgba(250, 204, 21, 0.9);
-      border: 2px solid #fef08a;
-      color: #0f172a;
-      z-index: 7;
-    }
-
-    .entity img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: inherit;
-      opacity: 0.35;
-      pointer-events: none;
-    }
-    .entity span {
-      position: relative;
-      z-index: 2;
-      padding: 2px;
-      text-shadow: 0 1px 3px rgba(0,0,0,0.95);
-    }
-  </style>
-</head>
-<body id="myBody">
-  <h1>t2a25-wasd-score-fred — Multi-Layout Gauntlet</h1>
-
-  <div class="hud">
-    <span class="badge">Score: <span id="scoreVal">10</span></span>
-    <span class="badge">Level: <span id="levelVal">1</span> (<span id="layoutName">Twin Lanes</span>)</span>
-    <input id="myText01" type="text" value="10" size="45" placeholder="Feedback here" readonly />
-
-    <button id="btnBg" type="button">Auto BG Left</button>
-    <button id="btnPause" type="button">Pause</button>
-    <button id="btnReset" class="danger" type="button">Restart</button>
-    <button id="btnWarp" class="success" type="button">Warp to Google</button>
-
-    <button type="button" data-move="up">Up (W)</button>
-    <button type="button" data-move="down">Down (S)</button>
-    <button type="button" data-move="left">Left (A)</button>
-    <button type="button" data-move="right">Right (D)</button>
-  </div>
-
-  <div id="arena">
-    <div id="myImg01" class="entity" style="left: 40px; top: 180px;">
-      <img src="myImgNew.jpg" alt="Player" />
-      <span>PLAYER</span>
-    </div>
-
-    <div id="myImg02" class="entity" style="left: 320px; top: 160px;">
-      <img src="myImgNew.jpg" alt="Patrol" />
-      <span>PATROL (-2)</span>
-    </div>
-
-    <div id="myImg03" class="entity" style="left: 540px; top: 90px;">
-      <img src="myImgNew.jpg" alt="Crusher" />
-      <span>CRUSHER (-2)</span>
-    </div>
-
-    <div id="myImg04" class="entity" style="left: 860px; top: 200px;">
-      <img src="myImgNew.jpg" alt="Goal" />
-      <span>GOAL (+5)</span>
-    </div>
-
-    <div id="mine01" class="entity mine armed" style="left: 430px; top: 320px;">
-      <span>MINE</span>
-    </div>
-
-    <div id="wall01" class="entity wall" style="left: 710px; top: 110px; width: 36px; height: 220px;">
-      <span>WALL A</span>
-    </div>
-
-    <div id="wall02" class="entity wall" style="left: 260px; top: 70px; width: 34px; height: 150px;">
-      <span>WALL B</span>
-    </div>
-
-    <div id="orb01" class="entity orb" style="left: 660px; top: 350px;">
-      <span>+3</span>
-    </div>
-  </div>
-
-  <script>
-    let myGlobalX = 0;
-    let myClock = null;
-    let myScore = 10;
-    let myLevel = 1;
-    let isPaused = false;
-    let invulnUntil = 0;
-
-    const keysDown = new Set();
-
-    const patrolState = { id: "myImg02", vx: 2.4, minX: 220, maxX: 480 };
-    const crusherState = { id: "myImg03", vy: 2.2, minY: 40, maxY: 360 };
-    let mineArmed = true;
-    let mineToggleCounter = 0;
-
-    const statusInput = document.getElementById("myText01");
-    const scoreEl = document.getElementById("scoreVal");
-    const levelEl = document.getElementById("levelVal");
-    const layoutNameEl = document.getElementById("layoutName");
-    const arena = document.getElementById("arena");
-
-    // Handcrafted layouts that cycle and scale speed on higher levels
-    const LEVEL_LAYOUTS = [
-      {
-        name: "Twin Lanes",
-        player: { x: 40, y: 180 },
-        patrol: { x: 320, y: 150, minX: 220, maxX: 500, vx: 2.4 },
-        crusher: { x: 560, y: 80, minY: 30, maxY: 350, vy: 2.2 },
-        mine: { x: 430, y: 310 },
-        wall1: { x: 700, y: 90, w: 36, h: 210 },
-        wall2: { x: 230, y: 280, w: 120, h: 32 },
-        orb: { x: 640, y: 360 },
-        goalRightOffset: 130,
-        goalYRatio: 0.42
-      },
-      {
-        name: "Fortress Choke",
-        player: { x: 40, y: 320 },
-        patrol: { x: 380, y: 280, minX: 250, maxX: 620, vx: 3.1 },
-        crusher: { x: 470, y: 120, minY: 25, maxY: 360, vy: 2.8 },
-        mine: { x: 620, y: 140 },
-        wall1: { x: 320, y: 40, w: 34, h: 210 },
-        wall2: { x: 740, y: 180, w: 36, h: 220 },
-        orb: { x: 520, y: 70 },
-        goalRightOffset: 120,
-        goalYRatio: 0.22
-      },
-      {
-        name: "Crossfire Alley",
-        player: { x: 45, y: 80 },
-        patrol: { x: 450, y: 110, minX: 260, maxX: 720, vx: 3.5 },
-        crusher: { x: 330, y: 220, minY: 50, maxY: 380, vy: 3.2 },
-        mine: { x: 540, y: 240 },
-        wall1: { x: 210, y: 160, w: 180, h: 32 },
-        wall2: { x: 660, y: 40, w: 34, h: 230 },
-        orb: { x: 760, y: 320 },
-        goalRightOffset: 120,
-        goalYRatio: 0.72
-      }
-    ];
-
-    function setFeedback(msg) {
-      statusInput.value = msg;
-    }
-
-    function updateHud() {
-      scoreEl.textContent = myScore;
-      levelEl.textContent = myLevel;
-    }
-
-    function getRect(id) {
-      const el = document.getElementById(id);
-      const left = parseFloat(el.style.left) || 0;
-      const top = parseFloat(el.style.top) || 0;
-      const width = parseFloat(el.style.width) || el.offsetWidth;
-      const height = parseFloat(el.style.height) || el.offsetHeight;
-      return { el, left, top, width, height, right: left + width, bottom: top + height };
-    }
-
-    function myHitOther(my1, my2) {
-      const a = getRect(my1);
-      const b = getRect(my2);
-      return (
-        a.right >= b.left &&
-        a.bottom >= b.top &&
-        a.left <= b.right &&
-        a.top <= b.bottom
-      );
-    }
-
-    function clampPlayerToArena() {
-      const p = getRect("myImg01");
-      const maxX = Math.max(0, arena.clientWidth - p.width);
-      const maxY = Math.max(0, arena.clientHeight - p.height);
-      p.el.style.left = Math.max(0, Math.min(maxX, p.left)) + "px";
-      p.el.style.top = Math.max(0, Math.min(maxY, p.top)) + "px";
-    }
-
-    function resolveSolidWalls(prevX, prevY) {
-      if (myHitOther("myImg01", "wall01") || myHitOther("myImg01", "wall02")) {
-        const playerEl = document.getElementById("myImg01");
-        playerEl.style.left = prevX + "px";
-        playerEl.style.top = prevY + "px";
-        setFeedback("Blocked by WALL — route around it!");
-      }
-    }
-
-    function applyLevelLayout(levelNum) {
-      const baseIndex = (levelNum - 1) % LEVEL_LAYOUTS.length;
-      const cycleBonus = Math.floor((levelNum - 1) / LEVEL_LAYOUTS.length) * 0.6;
-      const speedMult = 1 + (levelNum - 1) * 0.14 + cycleBonus;
-      const layout = LEVEL_LAYOUTS[baseIndex];
-
-      layoutNameEl.textContent = layout.name;
-
-      // Scale coordinates gently if the viewport is narrower than 1000px
-      const scaleX = Math.max(0.65, Math.min(1.15, arena.clientWidth / 1000));
-      const scaleY = Math.max(0.7, Math.min(1.15, arena.clientHeight / 480));
-
-      const pEl = document.getElementById("myImg01");
-      pEl.style.left = Math.round(layout.player.x * scaleX) + "px";
-      pEl.style.top = Math.round(layout.player.y * scaleY) + "px";
-
-      const patrolEl = document.getElementById("myImg02");
-      patrolState.minX = Math.round(layout.patrol.minX * scaleX);
-      patrolState.maxX = Math.min(
-        arena.clientWidth - patrolEl.offsetWidth - 20,
-        Math.round(layout.patrol.maxX * scaleX)
-      );
-      patrolState.vx = layout.patrol.vx * speedMult;
-      patrolEl.style.left = Math.max(patrolState.minX, Math.min(patrolState.maxX, Math.round(layout.patrol.x * scaleX))) + "px";
-      patrolEl.style.top = Math.round(layout.patrol.y * scaleY) + "px";
-
-      const crusherEl = document.getElementById("myImg03");
-      crusherState.minY = Math.round(layout.crusher.minY * scaleY);
-      crusherState.maxY = Math.min(
-        arena.clientHeight - crusherEl.offsetHeight - 20,
-        Math.round(layout.crusher.maxY * scaleY)
-      );
-      crusherState.vy = layout.crusher.vy * speedMult;
-      crusherEl.style.left = Math.round(layout.crusher.x * scaleX) + "px";
-      crusherEl.style.top = Math.max(crusherState.minY, Math.min(crusherState.maxY, Math.round(layout.crusher.y * scaleY))) + "px";
-
-      const mineEl = document.getElementById("mine01");
-      mineEl.style.left = Math.round(layout.mine.x * scaleX) + "px";
-      mineEl.style.top = Math.round(layout.mine.y * scaleY) + "px";
-
-      const w1 = document.getElementById("wall01");
-      w1.style.left = Math.round(layout.wall1.x * scaleX) + "px";
-      w1.style.top = Math.round(layout.wall1.y * scaleY) + "px";
-      w1.style.width = layout.wall1.w + "px";
-      w1.style.height = Math.round(layout.wall1.h * scaleY) + "px";
-
-      const w2 = document.getElementById("wall02");
-      w2.style.left = Math.round(layout.wall2.x * scaleX) + "px";
-      w2.style.top = Math.round(layout.wall2.y * scaleY) + "px";
-      w2.style.width = Math.round(layout.wall2.w * scaleX) + "px";
-      w2.style.height = layout.wall2.h + "px";
-
-      const orbEl = document.getElementById("orb01");
-      orbEl.dataset.collected = "false";
-      orbEl.style.display = "flex";
-      orbEl.style.left = Math.min(arena.clientWidth - 60, Math.round(layout.orb.x * scaleX)) + "px";
-      orbEl.style.top = Math.min(arena.clientHeight - 60, Math.round(layout.orb.y * scaleY)) + "px";
-
-      const goalEl = document.getElementById("myImg04");
-      goalEl.style.left = Math.max(220, arena.clientWidth - layout.goalRightOffset) + "px";
-      goalEl.style.top = Math.max(40, Math.min(arena.clientHeight - goalEl.offsetHeight - 20, Math.round(arena.clientHeight * layout.goalYRatio))) + "px";
-
-      clampPlayerToArena();
-    }
-
-    function applyDamage(amount, sourceName, knockbackX = 35) {
-      const now = performance.now();
-      if (now < invulnUntil) return;
-
-      myScore -= amount;
-      invulnUntil = now + 850;
-      const p = getRect("myImg01");
-      p.el.style.left = Math.max(15, p.left - knockbackX) + "px";
-      clampPlayerToArena();
-      updateHud();
-      setFeedback(`Hit ${sourceName} (-${amount} pts) | Score: ${myScore}`);
-
-      if (myScore <= 0) {
-        setFeedback("You Lose — score reached zero!");
-        alert("Sorry you lose! Score hit 0.");
-        resetGame(true);
-      }
-    }
-
-    function myCheckHit() {
-      updateHud();
-
-      if (myHitOther("myImg01", "myImg02")) {
-        applyDamage(2, "PATROL", 40);
-      }
-
-      if (myHitOther("myImg01", "myImg03")) {
-        applyDamage(2, "CRUSHER", 40);
-      }
-
-      if (mineArmed && myHitOther("myImg01", "mine01")) {
-        applyDamage(3, "ARMED MINE", 50);
-      }
-
-      const orbEl = document.getElementById("orb01");
-      if (orbEl && orbEl.dataset.collected !== "true" && myHitOther("myImg01", "orb01")) {
-        orbEl.dataset.collected = "true";
-        orbEl.style.display = "none";
-        myScore += 3;
-        updateHud();
-        setFeedback(`Collected Bonus Orb (+3 pts)! Score: ${myScore}`);
-      }
-
-      if (myHitOther("myImg01", "myImg04")) {
-        myScore += 5;
-        myLevel += 1;
-        invulnUntil = performance.now() + 900;
-        applyLevelLayout(myLevel);
-        updateHud();
-        setFeedback(`Level ${myLevel} (${layoutNameEl.textContent})! +5 pts — new layout & faster hazards!`);
-      }
-    }
-
-    function movePlayerStep(dx, dy) {
-      if (isPaused) return;
-      const p = getRect("myImg01");
-      const prevX = p.left;
-      const prevY = p.top;
-
-      p.el.style.left = (p.left + dx) + "px";
-      p.el.style.top = (p.top + dy) + "px";
-      clampPlayerToArena();
-      resolveSolidWalls(prevX, prevY);
-      myCheckHit();
-    }
-
-    window.addEventListener("keydown", (event) => {
-      const k = event.key.toLowerCase();
-      if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(k)) {
-        event.preventDefault();
-        keysDown.add(k);
-        setFeedback(`Key: ${event.key} | Score: ${myScore}`);
-      }
-    });
-
-    window.addEventListener("keyup", (event) => {
-      keysDown.delete(event.key.toLowerCase());
-    });
-
-    document.querySelectorAll("button[data-move]").forEach((btn) => {
-      const dir = btn.dataset.move;
-      const step = 14;
-      const trigger = (e) => {
-        if (e.type === "touchstart") e.preventDefault();
-        if (dir === "right") movePlayerStep(step, 0);
-        if (dir === "left") movePlayerStep(-step, 0);
-        if (dir === "down") movePlayerStep(0, step);
-        if (dir === "up") movePlayerStep(0, -step);
-      };
-      btn.addEventListener("touchstart", trigger, { passive: false });
-      btn.addEventListener("click", trigger);
-    });
-
-    document.getElementById("btnBg").addEventListener("click", () => {
-      clearInterval(myClock);
-      myClock = setInterval(() => {
-        if (isPaused) return;
-        myGlobalX -= 5;
-        document.getElementById("myBody").style.backgroundPosition = `${myGlobalX}px 0px`;
-      }, 100);
-      setFeedback("Auto Background Left active");
-    });
-
-    document.getElementById("btnPause").addEventListener("click", (e) => {
-      isPaused = !isPaused;
-      e.target.textContent = isPaused ? "Resume" : "Pause";
-      setFeedback(isPaused ? "Game Paused" : "Game Resumed");
-    });
-
-    function resetGame(keepAlerted = false) {
-      myScore = 10;
-      myLevel = 1;
-      isPaused = false;
-      invulnUntil = 0;
-      document.getElementById("btnPause").textContent = "Pause";
-      applyLevelLayout(myLevel);
-      updateHud();
-      if (!keepAlerted) setFeedback("Game reset to Level 1 (Twin Lanes) | Score: 10");
-    }
-
-    document.getElementById("btnReset").addEventListener("click", () => resetGame(false));
-
-    document.getElementById("btnWarp").addEventListener("click", () => {
-      window.location.href = "https://www.google.ca";
-    });
-
-    function gameLoop(now) {
-      if (!isPaused) {
-        let dx = 0;
-        let dy = 0;
-        const speed = 4.2;
-        if (keysDown.has("d") || keysDown.has("arrowright")) dx += speed;
-        if (keysDown.has("a") || keysDown.has("arrowleft")) dx -= speed;
-        if (keysDown.has("s") || keysDown.has("arrowdown")) dy += speed;
-        if (keysDown.has("w") || keysDown.has("arrowup")) dy -= speed;
-
-        if (dx !== 0 || dy !== 0) {
-          movePlayerStep(dx, dy);
-        }
-
-        const patrol = getRect(patrolState.id);
-        let nextPatrolX = patrol.left + patrolState.vx;
-        const dynamicMaxX = Math.min(patrolState.maxX, arena.clientWidth - patrol.width - 20);
-        if (nextPatrolX <= patrolState.minX) {
-          nextPatrolX = patrolState.minX;
-          patrolState.vx = Math.abs(patrolState.vx);
-        } else if (nextPatrolX >= dynamicMaxX) {
-          nextPatrolX = dynamicMaxX;
-          patrolState.vx = -Math.abs(patrolState.vx);
-        }
-        patrol.el.style.left = nextPatrolX + "px";
-
-        const crusher = getRect(crusherState.id);
-        let nextCrusherY = crusher.top + crusherState.vy;
-        const dynamicMaxY = Math.min(crusherState.maxY, arena.clientHeight - crusher.height - 20);
-        if (nextCrusherY <= crusherState.minY) {
-          nextCrusherY = crusherState.minY;
-          crusherState.vy = Math.abs(crusherState.vy);
-        } else if (nextCrusherY >= dynamicMaxY) {
-          nextCrusherY = dynamicMaxY;
-          crusherState.vy = -Math.abs(crusherState.vy);
-        }
-        crusher.el.style.top = nextCrusherY + "px";
-
-        mineToggleCounter++;
-        if (mineToggleCounter >= 90) {
-          mineToggleCounter = 0;
-          mineArmed = !mineArmed;
-          const mineEl = document.getElementById("mine01");
-          mineEl.classList.toggle("armed", mineArmed);
-          mineEl.classList.toggle("safe", !mineArmed);
-          mineEl.querySelector("span").textContent = mineArmed ? "MINE" : "SAFE";
-        }
-
-        document.getElementById("myImg01").classList.toggle("invuln", now < invulnUntil);
-
-        myCheckHit();
-      }
-
-      requestAnimationFrame(gameLoop);
-    }
-
-    window.addEventListener("load", () => {
-      applyLevelLayout(myLevel);
-      updateHud();
-      requestAnimationFrame(gameLoop);
-    });
-  </script>
 </body>
-</html>
